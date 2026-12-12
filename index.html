@@ -62,13 +62,13 @@ table.sched tr.done td{color:var(--mute);text-decoration:line-through}
 
 <div class="ui small">DBS Global University, Doon School of Advance Computing</div>
 <h1>Lab Final Examination: Listening</h1>
-<p class="sub">DLS-SC-GN-205-P Technical Communication. B.Tech Computer Science and Engineering, Third Semester, Section A, 2026-2027. Maximum marks: 10.</p>
+<p class="sub">DLS-SC-GN-205-P Technical Communication. B.Tech Computer Science and Engineering, Third Semester, Sections B and C, 2026-2027. Maximum marks: 10.</p>
 
 <div class="card" id="howcard">
   <h2 class="part">How to take this exam</h2>
   <ol class="steps">
     <li>Use a laptop or phone with <b>Chrome</b>. Do not open this page inside WhatsApp or Telegram. Wear <b>headphones</b> and check that the volume is up.</li>
-    <li>Type your <b>name</b> and <b>ERP ID</b> below. Read the questions on this page now.</li>
+    <li>Type your <b>name</b> and <b>ERP ID</b> below and choose your <b>section</b>. Read the questions on this page now.</li>
     <li>Press <b>Check my sound</b>. You should hear a short beep. If you do not, fix your headphones or volume before the exam starts.</li>
     <li>Press <b>Start the exam</b> only when your teacher tells you to. The audio then plays by itself. You cannot pause, stop or replay it.</li>
     <li>You will hear two phone conversations between Ben Rushton and Kathy Martinez. Each conversation is played <b>twice</b>, in this order:</li>
@@ -89,6 +89,9 @@ table.sched tr.done td{color:var(--mute);text-decoration:line-through}
   <input type="text" id="nm" maxlength="60" autocomplete="name" placeholder="Your full name">
   <label class="f" for="erp">ERP ID</label>
   <input type="text" id="erp" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Your ERP ID">
+  <div class="f ui" style="font-weight:600;margin-top:10px">Section</div>
+  <label class="opt" style="display:inline-flex;margin-right:8px"><input type="radio" name="sec" value="B"><span>Section B</span></label>
+  <label class="opt" style="display:inline-flex"><input type="radio" name="sec" value="C"><span>Section C</span></label>
   <div class="msg" id="idmsg"></div>
   <button class="btn" id="sndbtn" type="button">Check my sound</button>
   <button class="btn primary" id="startbtn" type="button" disabled>Start the exam</button>
@@ -48094,7 +48097,7 @@ VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
 <script>
 (function(){
 "use strict";
-var DRIVE_URL="https://script.google.com/macros/s/AKfycbx5PYF2uYSjtSI9c-HxLAhmRtCnmIAJzb3aGZSStwc5zmU2E2wKr8sEpi4-cKZRsvMqug/exec";
+var DRIVE_URL="https://script.google.com/macros/s/AKfycbznL-Uvk6GRqVnhobDghYYnyhiwqxLy9ywST19IqZQ-l0X7ADqrExTgXEzz659WSPeF/exec";
 var GAP=300,ANSWER=600,KEY="lx_exam1_";
 function $(id){return document.getElementById(id)}
 /*PDF-START*/
@@ -48227,10 +48230,11 @@ function pdfBuild(lay,title){
 function fmt(s){s=Math.max(0,Math.ceil(s));var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
 function erpVal(){return $("erp").value.trim().toUpperCase().replace(/\s+/g,"")}
 function nameVal(){return $("nm").value.trim().replace(/\s+/g," ")}
+function secVal(){var c=document.querySelector("input[name=sec]:checked");return c?c.value:""}
 function load(id){try{return JSON.parse(localStorage.getItem(KEY+id)||"null")}catch(x){return null}}
-function save(){if(!st.erp)return;try{localStorage.setItem(KEY+st.erp,JSON.stringify({name:st.name,erp:st.erp,start:st.start,ans:st.ans,hides:st.hides,submitted:st.submitted,file:st.file}))}catch(x){}}
+function save(){if(!st.erp)return;try{localStorage.setItem(KEY+st.erp,JSON.stringify({name:st.name,sec:st.sec,erp:st.erp,start:st.start,ans:st.ans,hides:st.hides,submitted:st.submitted,file:st.file}))}catch(x){}}
 
-var st={name:"",erp:"",start:0,ans:{},hides:0,submitted:false,file:"",running:false,playing:-1,src:null,sending:false,how:""};
+var st={name:"",sec:"",erp:"",start:0,ans:{},hides:0,submitted:false,file:"",running:false,playing:-1,src:null,sending:false,how:""};
 var ctx=null,bufs=[null,null],plan=[],total=0,timer=0,wake=null;
 
 // ---------- audio ----------
@@ -48286,7 +48290,7 @@ document.addEventListener("input",function(e){if(st.running&&e.target.closest("#
 document.addEventListener("change",function(e){if(st.running&&e.target.closest("#qcard")){collect();save()}});
 
 function checkId(){
-  var id=erpVal(),nm=nameVal(),ok=/^[A-Z0-9_-]{1,20}$/.test(id)&&nm.length>=2;
+  var id=erpVal(),nm=nameVal(),ok=/^[A-Z0-9_-]{1,20}$/.test(id)&&nm.length>=2&&!!secVal();
   $("contbtn").classList.add("hidden");$("startbtn").classList.remove("hidden");
   $("idmsg").textContent="";$("idmsg").className="msg";
   if(id&&!/^[A-Z0-9_-]{1,20}$/.test(id)){$("idmsg").textContent="Your ERP ID can have only letters, numbers, - and _.";$("idmsg").className="msg bad"}
@@ -48299,18 +48303,18 @@ function checkId(){
   $("startbtn").disabled=!(ok&&total>0&&!st.running);
   $("contbtn").disabled=!(total>0);
 }
-$("erp").addEventListener("input",checkId);$("nm").addEventListener("input",checkId);
+$("erp").addEventListener("input",checkId);$("nm").addEventListener("input",checkId);document.querySelectorAll("input[name=sec]").forEach(function(r){r.addEventListener("change",checkId)});
 
 function begin(resume){
   if(!ctx||!total)return;
   ctx.resume().then(function(){
     var id=erpVal(),old=load(id);
-    if(resume&&old){st.name=old.name||nameVal();st.erp=id;st.start=old.start;st.ans=old.ans||{};st.hides=old.hides||0;st.submitted=!!old.submitted;st.file=old.file||""}
-    else{st.name=nameVal();st.erp=id;st.start=Date.now();st.ans={};st.hides=0;st.submitted=false}
+    if(resume&&old){st.name=old.name||nameVal();st.sec=old.sec||secVal();st.erp=id;st.start=old.start;st.ans=old.ans||{};st.hides=old.hides||0;st.submitted=!!old.submitted;st.file=old.file||""}
+    else{st.name=nameVal();st.sec=secVal();st.erp=id;st.start=Date.now();st.ans={};st.hides=0;st.submitted=false}
     if(!st.name)st.name=nameVal();
     st.running=true;save();restore();
-    $("nm").disabled=true;$("erp").disabled=true;$("startbtn").classList.add("hidden");$("contbtn").classList.add("hidden");
-    $("idmsg").textContent="Name: "+st.name+". ERP ID: "+st.erp+".";$("idmsg").className="msg ok";
+    $("nm").disabled=true;$("erp").disabled=true;document.querySelectorAll("input[name=sec]").forEach(function(r){r.disabled=true});$("startbtn").classList.add("hidden");$("contbtn").classList.add("hidden");
+    $("idmsg").textContent="Name: "+st.name+". ERP ID: "+st.erp+". Section "+(st.sec||"?")+".";$("idmsg").className="msg ok";
     $("bar").classList.remove("hidden");setLocked(false);
     try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wake=w}).catch(function(){})}catch(x){}
     clearInterval(timer);timer=setInterval(tick,250);tick();
@@ -48391,7 +48395,7 @@ function sheetText(auto){
   var A=st.ans,out=["Listening Final Examination: Answer Sheet",
     "Name: "+st.name,"ERP ID: "+st.erp,
     "Course: DLS-SC-GN-205-P Technical Communication",
-    "Class: B.Tech CSE, Third Semester, Section A, 2026-2027",
+    "Class: B.Tech CSE, Third Semester, Section "+(st.sec||"not given")+", 2026-2027",
     "Started: "+when(st.start),
     "Submitted: "+when(Date.now())+(auto?" (automatically, when the time ended)":" (by the student, during answering time)"),
     "Times the student left the page: "+st.hides,""];
@@ -48405,7 +48409,7 @@ function sheetText(auto){
   out.push("Marks: ______ out of 10");
   return out.join("\n");
 }
-function safeName(s){return s.replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,30)||"student"}
+function safeName(s){return s.replace(/[^A-Za-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,22)||"student"}
 function stamp(){var d=new Date();return d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+"_"+two(d.getHours())+two(d.getMinutes())}
 var sheet={url:"",name:"",blob:null};
 function makeSheet(auto){
@@ -48414,7 +48418,7 @@ function makeSheet(auto){
   sheet.blob=new Blob([bytes],{type:"application/pdf"});
   if(sheet.url){try{URL.revokeObjectURL(sheet.url)}catch(x){}}
   sheet.url=URL.createObjectURL(sheet.blob);
-  sheet.name=st.erp+"_"+safeName(st.name)+"_listening_"+stamp()+".pdf";
+  sheet.name="Sec"+(st.sec||"X")+"_"+st.erp+"_"+safeName(st.name)+"_listening_"+stamp()+".pdf";
   $("dlbtn").classList.remove("hidden");
 }
 $("dlbtn").onclick=function(){if(!sheet.url)return;var a=document.createElement("a");a.href=sheet.url;a.download=sheet.name;document.body.appendChild(a);a.click();document.body.removeChild(a)};
